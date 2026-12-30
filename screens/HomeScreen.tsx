@@ -9,7 +9,7 @@ import type { Homestay, RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-export default function HomeScreen({ navigation }: Props) {
+export default function HomeScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const [homestays, setHomestays] = useState<Homestay[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,8 +46,28 @@ export default function HomeScreen({ navigation }: Props) {
     });
   }
 
+  const bookedHomestay = route.params?.bookedHomestay;
+
   return (
     <View style={ui.screen}>
+      {bookedHomestay && (
+        <View style={styles.notice}>
+          <View style={styles.noticeCopy} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <Text style={styles.noticeTitle}>Đặt phòng thành công</Text>
+            <Text style={styles.noticeName}>{bookedHomestay}</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Đóng thông báo"
+            hitSlop={4}
+            onPress={() => navigation.setParams({ bookedHomestay: undefined })}
+            style={styles.iconButton}
+          >
+            <Text style={styles.clear}>×</Text>
+          </Pressable>
+        </View>
+      )}
+
       <FlatList
         style={styles.list}
         contentContainerStyle={[styles.listContent, { paddingBottom: Math.max(insets.bottom, space.lg) }]}
@@ -148,4 +168,18 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.sm },
   resultsTitle: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   empty: { alignItems: 'center', paddingVertical: 42 },
+  notice: {
+    width: '92%',
+    maxWidth: contentWidth - 2 * space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginBottom: space.sm,
+    borderRadius: radius.input,
+    paddingLeft: 14,
+    backgroundColor: colors.leaf,
+  },
+  noticeCopy: { flex: 1, paddingVertical: space.sm, gap: 2 },
+  noticeTitle: { color: colors.forest, fontSize: 15, fontWeight: '700' },
+  noticeName: { color: colors.mute, fontSize: 14 },
 });

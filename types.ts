@@ -8,9 +8,8 @@ export interface Homestay {
   desc: string;
 }
 
-// Screens of the app and the params each one receives
 export type RootStackParamList = {
-  Home: undefined;
+  Home: { bookedHomestay?: string } | undefined;
   Detail: { homestay: Homestay };
   Booking: { homestay: Homestay };
 };

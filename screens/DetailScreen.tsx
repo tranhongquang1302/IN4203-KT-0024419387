@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { colors, radius, space, ui } from '../theme';
@@ -8,7 +8,7 @@ import { formatPrice } from '../utils/formatPrice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 
-export default function DetailScreen({ route }: Props) {
+export default function DetailScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const { homestay } = route.params;
   const distance = distanceKm(SCHOOL, homestay).toFixed(1);
@@ -35,6 +35,14 @@ export default function DetailScreen({ route }: Props) {
           <Text style={styles.distance}>{distance} km</Text>
         </View>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate('Booking', { homestay })}
+        style={({ pressed }) => [ui.primary, pressed && ui.pressed]}
+      >
+        <Text style={ui.primaryText}>Đặt phòng</Text>
+      </Pressable>
     </ScrollView>
   );
 }

@@ -1,6 +1,7 @@
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
+import BookingScreen from './screens/BookingScreen';
 import DetailScreen from './screens/DetailScreen';
 import HomeScreen from './screens/HomeScreen';
 import { colors } from './theme';
@@ -32,6 +33,7 @@ export default function App() {
           options={{ title: `Homestay - ${studentId}`, headerTitleAlign: 'center' }}
         />
         <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Chi tiết homestay' }} />
+        <Stack.Screen name="Booking" component={BookingScreen} options={{ title: 'Đặt phòng' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
