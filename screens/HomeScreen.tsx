@@ -15,6 +15,7 @@ export default function HomeScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [query, setQuery] = useState('');
+  const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     let active = true;
@@ -35,6 +36,15 @@ export default function HomeScreen({ navigation }: Props) {
 
   const search = query.trim().toLocaleLowerCase('vi-VN');
   const results = homestays.filter((homestay) => homestay.name.toLocaleLowerCase('vi-VN').includes(search));
+
+  function toggleFavorite(id: string) {
+    setFavorites((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   return (
     <View style={ui.screen}>
@@ -85,7 +95,9 @@ export default function HomeScreen({ navigation }: Props) {
         renderItem={({ item: homestay }) => (
           <HomestayCard
             homestay={homestay}
+            favorite={favorites.has(homestay.id)}
             onPress={() => navigation.navigate('Detail', { homestay })}
+            onLongPress={() => toggleFavorite(homestay.id)}
           />
         )}
         ListEmptyComponent={

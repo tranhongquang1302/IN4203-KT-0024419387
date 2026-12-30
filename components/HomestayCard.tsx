@@ -5,7 +5,9 @@ import { formatPrice } from '../utils/formatPrice';
 
 interface HomestayCardProps {
   homestay: Homestay;
+  favorite: boolean;
   onPress: () => void;
+  onLongPress: () => void;
 }
 
 const tileColors: Record<string, string> = {
@@ -17,14 +19,21 @@ const tileColors: Record<string, string> = {
 
 export default function HomestayCard({
   homestay,
+  favorite,
   onPress,
+  onLongPress,
 }: HomestayCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${homestay.name}, ${homestay.area}, ${formatPrice(homestay.price)}`}
-      accessibilityHint="Chạm để xem chi tiết."
+      accessibilityLabel={`${homestay.name}, ${homestay.area}, ${formatPrice(homestay.price)}${favorite ? ', đã yêu thích' : ''}`}
+      accessibilityHint="Chạm để xem chi tiết. Nhấn giữ để đổi trạng thái yêu thích."
+      accessibilityActions={[{ name: 'favorite', label: 'Đổi trạng thái yêu thích' }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'favorite') onLongPress();
+      }}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={({ pressed }) => [styles.card, pressed && ui.pressed]}
     >
       <View style={[styles.initialTile, { backgroundColor: tileColors[homestay.area] ?? colors.leaf }]}>
@@ -36,6 +45,7 @@ export default function HomestayCard({
       </View>
       <View style={styles.priceArea}>
         <Text style={styles.price}>{formatPrice(homestay.price)}</Text>
+        {favorite && <Text style={styles.heart}>♥</Text>}
       </View>
     </Pressable>
   );
@@ -67,4 +77,5 @@ const styles = StyleSheet.create({
   area: { color: colors.mute, fontSize: 13 },
   priceArea: { alignItems: 'flex-end' },
   price: { color: colors.brand, fontSize: 15, fontWeight: '700' },
+  heart: { color: colors.accent, fontSize: 15 },
 });
