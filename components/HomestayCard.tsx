@@ -1,21 +1,70 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, space } from '../theme';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, radius, space, ui } from '../theme';
 import type { Homestay } from '../types';
+import { formatPrice } from '../utils/formatPrice';
 
 interface HomestayCardProps {
   homestay: Homestay;
+  onPress: () => void;
 }
 
-// TODO 2: lay the card out as a row
-// TODO 8: show the heart on marked cards
-export default function HomestayCard({ homestay }: HomestayCardProps) {
+const tileColors: Record<string, string> = {
+  'Cao Lãnh': '#e1eddc',
+  'Sa Đéc': '#f4e4dd',
+  'Tháp Mười': '#f2e9ce',
+  'Lấp Vò': '#e4e8ef',
+};
+
+export default function HomestayCard({
+  homestay,
+  onPress,
+}: HomestayCardProps) {
   return (
-    <View style={styles.card}>
-      <Text>{homestay.name}</Text>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${homestay.name}, ${homestay.area}, ${formatPrice(homestay.price)}`}
+      accessibilityHint="Chạm để xem chi tiết."
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && ui.pressed]}
+    >
+      <View style={[styles.initialTile, { backgroundColor: tileColors[homestay.area] ?? colors.leaf }]}>
+        <Text style={styles.initial}>{homestay.name.charAt(0).toUpperCase()}</Text>
+      </View>
+      <View style={styles.identity}>
+        <Text style={styles.name}>{homestay.name}</Text>
+        <Text style={styles.area}>{homestay.area}</Text>
+      </View>
+      <View style={styles.priceArea}>
+        <Text style={styles.price}>{formatPrice(homestay.price)}</Text>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: space.md, borderRadius: radius.card, backgroundColor: colors.card },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 66,
+    paddingVertical: space.sm,
+    paddingHorizontal: 12,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  initialTile: {
+    width: 46,
+    height: 46,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initial: { color: colors.forest, fontSize: 24, fontWeight: '700' },
+  identity: { flex: 1, gap: 3 },
+  name: { color: colors.ink, fontSize: 16, fontWeight: '700' },
+  area: { color: colors.mute, fontSize: 13 },
+  priceArea: { alignItems: 'flex-end' },
+  price: { color: colors.brand, fontSize: 15, fontWeight: '700' },
 });

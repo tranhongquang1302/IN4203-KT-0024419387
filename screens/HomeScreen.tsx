@@ -1,18 +1,139 @@
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import HomestayCard from '../components/HomestayCard';
-import { HOMESTAYS } from '../data/homestays';
-import { colors, space } from '../theme';
+import { fetchHomestays } from '../services/api';
+import { colors, contentWidth, radius, space, ui } from '../theme';
+import type { Homestay, RootStackParamList } from '../types';
 
-export default function HomeScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+
+export default function HomeScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
+  const [homestays, setHomestays] = useState<Homestay[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchHomestays()
+      .then((data) => {
+        if (active) setHomestays(data);
+      })
+      .catch(() => {
+        if (active) setHasError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const search = query.trim().toLocaleLowerCase('vi-VN');
+  const results = homestays.filter((homestay) => homestay.name.toLocaleLowerCase('vi-VN').includes(search));
+
   return (
-    <View style={styles.container}>
-      {/* TODO 4: add the search box */}
-      {/* TODO 3: replace this single card with the list from fetchHomestays() */}
-      <HomestayCard homestay={HOMESTAYS[0]} />
+    <View style={ui.screen}>
+      <FlatList
+        style={styles.list}
+        contentContainerStyle={[styles.listContent, { paddingBottom: Math.max(insets.bottom, space.lg) }]}
+        data={results}
+        keyExtractor={(homestay) => homestay.id}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <View style={styles.hero}>
+              <Text accessibilityRole="header" style={styles.heroTitle}>Homestay quanh Trường</Text>
+              <Text style={styles.heroBody}>Tìm chỗ ở gần Đại học Đồng Tháp</Text>
+            </View>
+            <View style={styles.searchRow}>
+              <View style={styles.searchIcon} accessible={false}>
+                <View style={styles.searchCircle} />
+                <View style={styles.searchHandle} />
+              </View>
+              <TextInput
+                accessibilityLabel="Tìm theo tên"
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Tìm theo tên"
+                placeholderTextColor={colors.mute}
+                returnKeyType="search"
+                style={styles.searchInput}
+              />
+              {query.length > 0 && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Xóa tìm kiếm"
+                  onPress={() => setQuery('')}
+                  style={styles.iconButton}
+                >
+                  <Text style={styles.clear}>×</Text>
+                </Pressable>
+              )}
+            </View>
+            <View style={styles.toolbar}>
+              <Text accessibilityRole="header" style={styles.resultsTitle}>
+                {loading || hasError ? 'Danh sách' : `${results.length} homestay`}
+              </Text>
+            </View>
+          </View>
+        }
+        renderItem={({ item: homestay }) => (
+          <HomestayCard
+            homestay={homestay}
+            onPress={() => navigation.navigate('Detail', { homestay })}
+          />
+        )}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            {loading
+              ? <ActivityIndicator accessibilityLabel="Đang tải homestay" color={colors.brand} size="large" />
+              : <Text accessibilityLiveRegion="polite" style={ui.body}>{hasError ? 'Không tải được danh sách' : 'Không tìm thấy'}</Text>}
+          </View>
+        }
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: space.md, gap: space.md, backgroundColor: colors.bg },
+  list: { flex: 1 },
+  listContent: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: space.md, gap: space.sm },
+  header: { gap: 12 },
+  hero: { backgroundColor: colors.forest, padding: 18, borderRadius: radius.card, gap: 5 },
+  heroTitle: { color: colors.card, fontSize: 24, fontWeight: '800' },
+  heroBody: { color: colors.leaf, fontSize: 14, lineHeight: 20 },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radius.input,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    minHeight: 48,
+    paddingLeft: 14,
+    gap: 9,
+  },
+  searchIcon: { width: 17, height: 17 },
+  searchCircle: { width: 13, height: 13, borderWidth: 1.7, borderColor: colors.mute, borderRadius: 8 },
+  searchHandle: {
+    position: 'absolute',
+    top: 12,
+    left: 10,
+    width: 7,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: colors.mute,
+    transform: [{ rotate: '45deg' }],
+  },
+  searchInput: { color: colors.ink, flex: 1, fontSize: 16, minHeight: 46, paddingVertical: 8, paddingRight: 8 },
+  iconButton: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  clear: { color: colors.brand, fontSize: 24, lineHeight: 27 },
+  toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.sm },
+  resultsTitle: { color: colors.ink, fontSize: 16, fontWeight: '700' },
+  empty: { alignItems: 'center', paddingVertical: 42 },
 });
