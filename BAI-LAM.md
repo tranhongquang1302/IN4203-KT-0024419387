@@ -1,8 +1,8 @@
 # IN4203 — Kiểm tra thực hành — Đề số 01
 
-- Họ và tên: ................................
+- Họ và tên: Trần Hồng Quang
 - MSSV: 0024419387
-- Lớp: ................................
+- Lớp: ĐHCNTT24E-IT
 
 ## Phần 1. Chức năng đã làm
 
