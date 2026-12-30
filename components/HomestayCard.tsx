@@ -6,6 +6,7 @@ import { formatPrice } from '../utils/formatPrice';
 interface HomestayCardProps {
   homestay: Homestay;
   favorite: boolean;
+  distance?: number;
   onPress: () => void;
   onLongPress: () => void;
 }
@@ -20,13 +21,18 @@ const tileColors: Record<string, string> = {
 export default function HomestayCard({
   homestay,
   favorite,
+  distance,
   onPress,
   onLongPress,
 }: HomestayCardProps) {
+  const location = distance === undefined
+    ? homestay.area
+    : `${homestay.area} · ${distance.toFixed(1)} km`;
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${homestay.name}, ${homestay.area}, ${formatPrice(homestay.price)}${favorite ? ', đã yêu thích' : ''}`}
+      accessibilityLabel={`${homestay.name}, ${location}, ${formatPrice(homestay.price)}${favorite ? ', đã yêu thích' : ''}`}
       accessibilityHint="Chạm để xem chi tiết. Nhấn giữ để đổi trạng thái yêu thích."
       accessibilityActions={[{ name: 'favorite', label: 'Đổi trạng thái yêu thích' }]}
       onAccessibilityAction={(event) => {
@@ -41,7 +47,7 @@ export default function HomestayCard({
       </View>
       <View style={styles.identity}>
         <Text style={styles.name}>{homestay.name}</Text>
-        <Text style={styles.area}>{homestay.area}</Text>
+        <Text style={styles.area}>{location}</Text>
       </View>
       <View style={styles.priceArea}>
         <Text style={styles.price}>{formatPrice(homestay.price)}</Text>

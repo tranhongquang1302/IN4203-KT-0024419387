@@ -6,6 +6,7 @@ import HomestayCard from '../components/HomestayCard';
 import { fetchHomestays } from '../services/api';
 import { colors, contentWidth, radius, space, ui } from '../theme';
 import type { Homestay, RootStackParamList } from '../types';
+import { distanceKm, SCHOOL } from '../utils/distance';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -15,6 +16,7 @@ export default function HomeScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [query, setQuery] = useState('');
+  const [nearestFirst, setNearestFirst] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
@@ -35,7 +37,13 @@ export default function HomeScreen({ navigation, route }: Props) {
   }, []);
 
   const search = query.trim().toLocaleLowerCase('vi-VN');
-  const results = homestays.filter((homestay) => homestay.name.toLocaleLowerCase('vi-VN').includes(search));
+  const results = homestays
+    .filter((homestay) => homestay.name.toLocaleLowerCase('vi-VN').includes(search))
+    .map((homestay) => ({ homestay, distance: distanceKm(SCHOOL, homestay) }));
+
+  if (nearestFirst) {
+    results.sort((first, second) => first.distance - second.distance);
+  }
 
   function toggleFavorite(id: string) {
     setFavorites((previous) => {
@@ -72,7 +80,7 @@ export default function HomeScreen({ navigation, route }: Props) {
         style={styles.list}
         contentContainerStyle={[styles.listContent, { paddingBottom: Math.max(insets.bottom, space.lg) }]}
         data={results}
-        keyExtractor={(homestay) => homestay.id}
+        keyExtractor={({ homestay }) => homestay.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.header}>
@@ -109,13 +117,22 @@ export default function HomeScreen({ navigation, route }: Props) {
               <Text accessibilityRole="header" style={styles.resultsTitle}>
                 {loading || hasError ? 'Danh sách' : `${results.length} homestay`}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: nearestFirst }}
+                onPress={() => setNearestFirst((selected) => !selected)}
+                style={({ pressed }) => [styles.sort, nearestFirst && styles.sortActive, pressed && ui.pressed]}
+              >
+                <Text style={styles.sortText}>{nearestFirst ? '✓' : '↕'}  Gần Trường nhất</Text>
+              </Pressable>
             </View>
           </View>
         }
-        renderItem={({ item: homestay }) => (
+        renderItem={({ item: { homestay, distance } }) => (
           <HomestayCard
             homestay={homestay}
             favorite={favorites.has(homestay.id)}
+            distance={nearestFirst ? distance : undefined}
             onPress={() => navigation.navigate('Detail', { homestay })}
             onLongPress={() => toggleFavorite(homestay.id)}
           />
@@ -167,6 +184,18 @@ const styles = StyleSheet.create({
   clear: { color: colors.brand, fontSize: 24, lineHeight: 27 },
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.sm },
   resultsTitle: { color: colors.ink, fontSize: 16, fontWeight: '700' },
+  sort: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.card,
+  },
+  sortActive: { backgroundColor: colors.leaf, borderColor: colors.brand },
+  sortText: { color: colors.brand, fontSize: 13, fontWeight: '600' },
   empty: { alignItems: 'center', paddingVertical: 42 },
   notice: {
     width: '92%',
