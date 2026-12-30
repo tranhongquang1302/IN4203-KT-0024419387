@@ -153,9 +153,9 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   listContent: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: space.md, gap: space.sm },
   header: { gap: 12 },
-  hero: { backgroundColor: colors.forest, padding: 18, borderRadius: radius.card, gap: 5 },
-  heroTitle: { color: colors.card, fontSize: 24, fontWeight: '800' },
-  heroBody: { color: colors.leaf, fontSize: 14, lineHeight: 20 },
+  hero: { backgroundColor: colors.hero, padding: 18, borderRadius: radius.card, gap: 5 },
+  heroTitle: { color: colors.onBrand, fontSize: 24, fontWeight: '800' },
+  heroBody: { color: colors.tint, fontSize: 14, lineHeight: 20 },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.card,
   },
-  sortActive: { backgroundColor: colors.leaf, borderColor: colors.brand },
+  sortActive: { backgroundColor: colors.tint, borderColor: colors.brand },
   sortText: { color: colors.brand, fontSize: 13, fontWeight: '600' },
   empty: { alignItems: 'center', paddingVertical: 42 },
   notice: {
@@ -206,9 +206,9 @@ const styles = StyleSheet.create({
     marginBottom: space.sm,
     borderRadius: radius.input,
     paddingLeft: 14,
-    backgroundColor: colors.leaf,
+    backgroundColor: colors.tint,
   },
   noticeCopy: { flex: 1, paddingVertical: space.sm, gap: 2 },
-  noticeTitle: { color: colors.forest, fontSize: 15, fontWeight: '700' },
+  noticeTitle: { color: colors.hero, fontSize: 15, fontWeight: '700' },
   noticeName: { color: colors.mute, fontSize: 14 },
 });

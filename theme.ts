@@ -1,16 +1,18 @@
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  bg: '#f5f4ed',
-  card: '#ffffff',
-  ink: '#202e28',
-  mute: '#53615a',
-  brand: '#245741',
-  forest: '#193c2f',
-  leaf: '#e0ecdb',
-  line: '#d9dfd4',
-  accent: '#b23652',
-  overlay: 'rgba(25, 44, 34, 0.55)',
+  bg: '#EFF6FB',
+  card: '#FFFEFC',
+  ink: '#213347',
+  mute: '#4A6074',
+  brand: '#285786',
+  hero: '#173454',
+  onBrand: '#FFFFFF',
+  tint: '#DDEDF9',
+  sand: '#F6E8C7',
+  line: '#D0DFEA',
+  accent: '#AE3E58',
+  overlay: 'rgba(23, 52, 84, 0.55)',
 };
 
 export const space = { sm: 8, md: 16, lg: 24 };
@@ -48,6 +50,6 @@ export const ui = StyleSheet.create({
     borderRadius: radius.input,
     backgroundColor: colors.brand,
   },
-  primaryText: { color: colors.card, fontSize: 16, fontWeight: '700' },
+  primaryText: { color: colors.onBrand, fontSize: 16, fontWeight: '700' },
   pressed: { opacity: 0.75 },
 });

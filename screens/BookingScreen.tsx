@@ -100,6 +100,7 @@ export default function BookingScreen({ navigation, route }: Props) {
               value={breakfast}
               onValueChange={setBreakfast}
               trackColor={{ false: colors.line, true: colors.brand }}
+              thumbColor={breakfast ? colors.onBrand : colors.mute}
             />
           </View>
         </View>
@@ -148,7 +149,7 @@ export default function BookingScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  stay: { padding: space.md, backgroundColor: colors.leaf, borderRadius: radius.card, gap: 4 },
+  stay: { padding: space.md, backgroundColor: colors.tint, borderRadius: radius.card, gap: 4 },
   title: { color: colors.ink, fontSize: 24, fontWeight: '800' },
   rate: { color: colors.brand, fontSize: 15, fontWeight: '600' },
   form: {

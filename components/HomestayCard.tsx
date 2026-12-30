@@ -12,10 +12,10 @@ interface HomestayCardProps {
 }
 
 const tileColors: Record<string, string> = {
-  'Cao Lãnh': '#e1eddc',
-  'Sa Đéc': '#f4e4dd',
-  'Tháp Mười': '#f2e9ce',
-  'Lấp Vò': '#e4e8ef',
+  h2: colors.sand,
+  h4: colors.bg,
+  h5: colors.sand,
+  h6: colors.bg,
 };
 
 export default function HomestayCard({
@@ -42,7 +42,7 @@ export default function HomestayCard({
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.card, pressed && ui.pressed]}
     >
-      <View style={[styles.initialTile, { backgroundColor: tileColors[homestay.area] ?? colors.leaf }]}>
+      <View style={[styles.initialTile, { backgroundColor: tileColors[homestay.id] ?? colors.tint }]}>
         <Text style={styles.initial}>{homestay.name.charAt(0).toUpperCase()}</Text>
       </View>
       <View style={styles.identity}>
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initial: { color: colors.forest, fontSize: 24, fontWeight: '700' },
+  initial: { color: colors.hero, fontSize: 24, fontWeight: '700' },
   identity: { flex: 1, gap: 3 },
   name: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   area: { color: colors.mute, fontSize: 13 },

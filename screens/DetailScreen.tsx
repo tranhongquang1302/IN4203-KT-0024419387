@@ -48,12 +48,12 @@ export default function DetailScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  hero: { padding: space.lg, gap: space.sm, borderRadius: radius.card, backgroundColor: colors.forest },
-  area: { fontSize: 15, color: colors.leaf, fontWeight: '600' },
-  name: { color: colors.card, fontSize: 34, fontWeight: '800' },
+  hero: { padding: space.lg, gap: space.sm, borderRadius: radius.card, backgroundColor: colors.hero },
+  area: { fontSize: 15, color: colors.tint, fontWeight: '600' },
+  name: { color: colors.onBrand, fontSize: 34, fontWeight: '800' },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 },
-  price: { color: colors.card, fontSize: 22, fontWeight: '700' },
-  unit: { color: colors.leaf, fontSize: 15 },
+  price: { color: colors.onBrand, fontSize: 22, fontWeight: '700' },
+  unit: { color: colors.tint, fontSize: 15 },
   info: {
     backgroundColor: colors.card,
     borderRadius: radius.card,
